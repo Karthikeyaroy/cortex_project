@@ -1,0 +1,376 @@
+
+-->
+Cortex Ledger Database Architecture - NotebookLM
+Cortex Ledger Database Architecture
+add
+Create notebook
+ trending_up 
+Analytics
+ share 
+Share
+ settings 
+Settings
+PRO
+Sources
+dock_to_right
+add
+ Add sources 
+search
+language
+Web
+keyboard_arrow_down
+search_spark
+ Fast research 
+keyboard_arrow_down
+arrow_forward
+Select all sources
+more_vert
+markdown
+ATM Database Authentication and Session Management Workflow
+more_vert
+markdown
+Architectural Foundation for the Cortex Ledger Banking Schema
+more_vert
+markdown
+Architectural Integrity and Constraint Management for Cortex Ledger
+more_vert
+markdown
+Cortex Ledger: The Architectural Blueprint for Modern Banking
+more_vert
+description
+Source.txt
+Chat
+tune
+more_vert
+landscape_2
+ 🗄️ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+Search results
+ 
+ 
+ 
+ 
+ 
+No emoji found
+ 
+ 
+ 
+ 
+ 
+Recently used
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+Loading
+ 
+ 
+ 
+ 
+photo_spark
+Customise
+ Cortex Ledger Database Architecture 
+ 5 sources
+·
+24 Apr 2026
+The provided source contains 
+SQL code
+ designed to establish a 
+relational database schema
+ for a banking system named 
+cortex_ledger
+. The scripts define structures for managing 
+user profiles
+, unique 
+bank accounts
+, and detailed 
+financial transactions
+. Additionally, the code includes specific tables to handle 
+ATM operations
+, including hardware tracking, 
+physical card issuance
+, and user 
+session monitoring
+. By implementing 
+foreign keys
+ and various 
+data constraints
+, the schema ensures a secure link between customers and their monetary activities. Ultimately, these commands provide the 
+architectural foundation
+ necessary for storing and retrieving sensitive 
+financial data
+ within a modern banking application.
+keep
+Save to note
+copy_all
+thumb_up
+thumb_down
+Explain how the core banking data structures are interconnected.
+How does the system handle security and card management?
+Outline the process of tracking physical ATM machine activities.
+ Today • 01:46 
+Prompt A (For Data Integrity):
+"Analyze my SQL again. Write a paragraph for my documentation explaining how the database prevents a user from having an account balance below zero using constraints, and why I chose the InnoDB engine for ACID compliance."
+To document the data integrity of the Cortex Ledger database, you can use the following paragraph:
+In the Cortex Ledger database, strict management of account balances and transaction reliability is foundational to our architecture. While the 
+accounts
+ table is initialized with a 
+balance
+ that defaults to 
+0.00
+1
+, 
+please note that your current SQL schema does not actually contain a constraint to prevent this balance from falling below zero
+1
+2
+. 
+(Note: The following details regarding 
+CHECK
+ constraints and the InnoDB engine rely on information outside of your provided sources, which you may want to independently verify).
+ To prevent negative balances at the database level, a 
+CHECK (balance >= 0)
+ constraint would need to be added to the schema so the database can automatically reject any withdrawal or transfer that would result in a sub-zero value. Furthermore, the InnoDB storage engine was selected specifically for its ACID (Atomicity, Consistency, Isolation, Durability) compliance. InnoDB guarantees that complex, multi-step financial operations—such as moving funds between a 
+source_account_id
+ and a 
+target_account_id
+1
+3
+—are processed as a single, indivisible unit that either fully succeeds or safely rolls back upon failure. This engine also natively enforces the referential integrity of the 
+FOREIGN KEY
+ relationships used to securely link our users, accounts, and ATM machines
+1
+more_horiz
+.
+keep_pin
+ Save to note
+copy_all
+thumb_up
+thumb_down
+How can I add the CHECK constraint to my schema?
+Does InnoDB handle foreign key constraints automatically in this setup?
+How would a rollback work during a failed ATM transaction?
+Prompt B (For the ATM Logic):
+"Based on the atm_cards and atm_sessions tables, write a technical workflow of a user logging into an ATM. List the database checks that happen (Card expiry, Blocked status, PIN verification)."
+Here is the technical workflow for a user logging into an ATM based on the database schema:
+1. Card Initiation and Identification
+ 
+When a user inserts their card, the ATM system reads the card number and queries the 
+atm_cards
+ table to locate the matching 
+card_number
+ and retrieve the associated card data
+1
+.
+2. Database Security Checks
+ 
+Before granting access, the system performs several validation checks against the retrieved 
+atm_cards
+ record:
+Card Expiry Check:
+ The system evaluates the 
+expiry_date
+ to ensure the card is currently valid and has not expired
+1
+.
+Blocked Status Check:
+ The system reads the 
+is_blocked
+ boolean flag to verify that the card is active and has not been restricted (e.g., due to reported loss or suspicious activity)
+1
+.
+PIN Verification:
+ The user inputs their PIN, which the system hashes and compares against the 
+pin_hash
+ stored in the database, ensuring the raw PIN is never directly stored or transmitted
+1
+.
+3. Session Creation
+ 
+If the card passes all validation checks and the PIN is correct, the system logs the login attempt by creating a new record in the 
+atm_sessions
+ table
+2
+. This links the specific physical ATM (
+atm_id
+) with the user's card (
+card_id
+)
+2
+.
+4. Session Tracking
+ 
+Upon creating the session, the database automatically records the 
+session_start
+ timestamp
+2
+. As the user interacts with the ATM, the 
+status
+ column in the 
+atm_sessions
+ table is used to track the ongoing state of the login and subsequent actions, categorizing the session with statuses such as SUCCESS, FAILED, or TIMEOUT
+2
+. When the user finishes, a 
+session_end
+ timestamp is recorded to complete the log
+2
+.
+keep_pin
+ Save to note
+copy_all
+thumb_up
+thumb_down
+How should I modify the schema to add a CHECK constraint?
+What database fields track if an ATM runs out of cash?
+Explain how to handle session timeouts in the atm_sessions table
+keyboard_arrow_down
+ 5 sources 
+arrow_forward
+Studio
+dock_to_left
+Create an Audio Overview in:
+ हिन्दी 
+,
+ বাংলা 
+,
+ ગુજરાતી 
+,
+ ಕನ್ನಡ 
+,
+ മലയാളം 
+,
+ मराठी 
+,
+ ਪੰਜਾਬੀ 
+,
+ தமிழ் 
+,
+ తెలుగు 
+ audio_magic_eraser 
+ Audio Overview 
+chevron_forward
+ tablet 
+ Slide deck 
+chevron_forward
+ subscriptions 
+ Video Overview 
+chevron_forward
+ flowchart 
+ Mind Map 
+ auto_tab_group 
+ Reports 
+chevron_forward
+ cards_star 
+ Flashcards 
+chevron_forward
+ quiz 
+ Quiz 
+chevron_forward
+ stacked_bar_chart 
+ Infographic 
+chevron_forward
+ table_view 
+ Data table 
+chevron_forward
+sticky_note_2
+ ATM Database Authentication and Session Management Workflow 
+ 6m ago 
+more_vert
+sticky_note_2
+ Architectural Integrity and Constraint Management for Cortex Ledger 
+ 6m ago 
+more_vert
+auto_tab_group
+ Building the Foundation of Digital Finance: A Database Schema Primer 
+ Database Schema Primer · 1 source · 10m ago 
+more_vert
+sticky_note_2
+ Architectural Foundation for the Cortex Ledger Banking Schema 
+ 10m ago 
+more_vert
+sticky_note_2
+ Cortex Ledger: The Architectural Blueprint for Modern Banking 
+ 10m ago 
+more_vert
+sticky_note_2
+Add note
+NotebookLM can be inaccurate; please double-check its responses.
+Reply ready.
+Google apps
+Google Account
+Karthikeya Kalavagadda
+kalavagaddakarthikeya1@gmail.com
+Chat history is now saved across sessions, delete it here
+Jump to the bottom
+Copy
+Good response
+Bad response
+Click to open citation details
+Generate an AI slide deck based on your sources
+Generate an explainer video, presented to you by AI
+Generate AI flashcards based on your sources
+Generate an AI interactive quiz based on your sources
+Generate an AI infographic based on your sources
+Generate a data table from your sources
+Generate an AI podcast based on your sources
+Generate an AI mind map based on your sources
+Generate reports based on your sources
+ATM Database Authentication and Session Management Workflow
+Architectural Integrity and Constraint Management for Cortex Ledger
+Building the Foundation of Digital Finance: A Database Schema Primer
+Architectural Foundation for the Cortex Ledger Banking Schema
+Cortex Ledger: The Architectural Blueprint for Modern Banking

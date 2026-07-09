@@ -1,0 +1,10 @@
+target/
+*.log
+.DS_Store
+maven_bin/
+.agents/
+.gemini/
+.idea/
+*.class
+*.jar
+*.war

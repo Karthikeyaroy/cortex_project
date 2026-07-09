@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cortex Ledger - Premium Digital Banking</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <header>
+        <div class="logo-container">
+            <div class="logo-icon">C</div>
+            <div class="logo-text">CORTEX LEDGER</div>
+        </div>
+        <div class="header-user-nav" id="headerNav" style="display: none;">
+            <!-- NOTIFICATION DROPDOWN -->
+            <div class="notif-dropdown-wrapper">
+                <button class="notif-btn" id="notifBtn" onclick="toggleNotifDropdown()">
+                    <span class="bell-icon">🔔</span>
+                    <span class="notif-badge" id="notifBadge" style="display: none;">0</span>
+                </button>
+                <div class="notif-dropdown-content" id="notifDropdown">
+                    <div class="notif-header">
+                        <span>Notifications</span>
+                        <a href="javascript:void(0)" onclick="markNotificationsAsRead()" class="mark-all-read">Mark all as read</a>
+                    </div>
+                    <div class="notif-body" id="notifList">
+                        <div class="notif-empty">No new alerts</div>
+                    </div>
+                </div>
+            </div>
+            <div class="user-badge">
+                <span id="userDisplayName">John Doe</span>
+                <span class="user-badge-role" id="userDisplayRole">Customer</span>
+            </div>
+            <button class="btn btn-secondary" onclick="handleLogout()">Logout</button>
+        </div>
+    </header>
+
+    <main class="main-container">
+        
+        <!-- ALERT BOX FOR SYSTEM MESSAGES -->
+        <div id="systemAlert" style="display: none; margin-bottom: 1rem;"></div>
+
+        <!-- 1. AUTHENTICATION SECTION (Visible when logged out) -->
+        <div id="authSection" class="auth-wrapper">
+            <div class="auth-card">
+                <div class="auth-tabs">
+                    <div class="auth-tab active" id="tabLogin" onclick="switchAuthTab('login')">Sign In</div>
+                    <div class="auth-tab" id="tabRegister" onclick="switchAuthTab('register')">Sign Up</div>
+                </div>
+
+                <!-- LOGIN FORM -->
+                <form id="loginForm" onsubmit="submitLogin(event)">
+                    <div class="form-group">
+                        <label for="loginEmail">Email Address</label>
+                        <input type="email" id="loginEmail" class="form-control" placeholder="name@cortex.com" required value="john.doe@cortex.com">
+                    </div>
+                    <div class="form-group">
+                        <label for="loginPassword">Password</label>
+                        <input type="password" id="loginPassword" class="form-control" placeholder="••••••••" required value="password">
+                        <div style="display: flex; align-items: center; gap: 0.5rem; margin-top: 0.5rem;">
+                            <input type="checkbox" id="showLoginPassword" onclick="togglePasswordVisibility('loginPassword', this)" style="accent-color: var(--primary); cursor: pointer;">
+                            <label for="showLoginPassword" style="margin: 0; font-size: 0.8rem; text-transform: none; color: var(--text-secondary); cursor: pointer; user-select: none;">Show Password</label>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">Sign In to Account</button>
+                </form>
+
+                <!-- REGISTER FORM -->
+                <form id="registerForm" onsubmit="submitRegister(event)" style="display: none;">
+                    <div class="form-row">
+                        <div class="form-group" style="flex: 1;">
+                            <label for="regFirstName">First Name</label>
+                            <input type="text" id="regFirstName" class="form-control" placeholder="John" required>
+                        </div>
+                        <div class="form-group" style="flex: 1;">
+                            <label for="regLastName">Last Name</label>
+                            <input type="text" id="regLastName" class="form-control" placeholder="Doe" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="regEmail">Email Address</label>
+                        <input type="email" id="regEmail" class="form-control" placeholder="email@cortex.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="regPassword">Password</label>
+                        <input type="password" id="regPassword" class="form-control" placeholder="••••••••" required>
+                        <div style="display: flex; align-items: center; gap: 0.5rem; margin-top: 0.5rem;">
+                            <input type="checkbox" id="showRegPassword" onclick="togglePasswordVisibility('regPassword', this)" style="accent-color: var(--primary); cursor: pointer;">
+                            <label for="showRegPassword" style="margin: 0; font-size: 0.8rem; text-transform: none; color: var(--text-secondary); cursor: pointer; user-select: none;">Show Password</label>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">Create Account</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- 2. DASHBOARD SECTION (Visible when logged in) -->
+        <div id="dashboardSection" class="dashboard-grid" style="display: none;">
+            
+            <!-- LEFT COLUMN: CUSTOMER BANKING PORTAL & ADMIN PANEL -->
+            <div style="display: flex; flex-direction: column; gap: 1rem;">
+                
+                <!-- CUSTOMER SUB-TABS (Only visible for customer role) -->
+                <div class="dashboard-tabs" id="customerTabs" style="display: flex;">
+                    <div class="d-tab active" id="tabCustomerOverview" onclick="switchCustomerTab('overview')">Overview</div>
+                    <div class="d-tab" id="tabCustomerCards" onclick="switchCustomerTab('cards')">My Cards</div>
+                    <div class="d-tab" id="tabCustomerPayees" onclick="switchCustomerTab('payees')">Payees</div>
+                    <div class="d-tab" id="tabCustomerFD" onclick="switchCustomerTab('fd')">Fixed Deposits</div>
+                    <div class="d-tab" id="tabCustomerLoans" onclick="switchCustomerTab('loans')">Loans</div>
+                    <div class="d-tab" id="tabCustomerStatements" onclick="switchCustomerTab('statements')">Statements</div>
+                    <div class="d-tab" id="tabCustomerSettings" onclick="switchCustomerTab('settings')">Settings</div>
+                </div>
+
+                <!-- ADMIN CONTROL PANEL (Only visible for admin role) -->
+                <div id="adminPanel" style="display: none; flex-direction: column; gap: 1.5rem;">
+                    <!-- Admin Lookup & Cash card -->
+                    <div class="card">
+                        <div class="card-title">Admin Cash Desk & Balance Checker</div>
+                        <div style="display: flex; flex-direction: column; gap: 1.5rem; margin-top: 1rem;">
+                            <!-- Balance Checker -->
+                            <div>
+                                <h4 style="color: var(--primary); font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.5rem;">Account Balance Lookup</h4>
+                                <div style="display: flex; gap: 0.5rem;">
+                                    <input type="text" id="adminLookupAcc" class="form-control" placeholder="Enter 12-digit account number" style="max-width: 300px;">
+                                    <button class="btn btn-primary" onclick="adminCheckBalance()">Check Balance</button>
+                                </div>
+                                <div id="adminLookupResult" style="display: none; margin-top: 0.8rem; padding: 1rem; border: 1px solid var(--panel-border); border-radius: var(--radius-md); background: rgba(0,0,0,0.15); font-size: 0.85rem; line-height: 1.5;">
+                                    <!-- Results printed here -->
+                                </div>
+                            </div>
+                            <!-- Cash Drawer Handling -->
+                            <div style="border-top: 1px solid var(--panel-border); padding-top: 1rem;">
+                                <h4 style="color: var(--primary); font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.8rem;">Cash deposit / Cash Withdrawal</h4>
+                                <form onsubmit="submitAdminCash(event)" style="display: flex; flex-direction: column; gap: 0.8rem;">
+                                    <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                                        <div class="form-group" style="flex: 1; min-width: 200px;">
+                                            <label>Account Number</label>
+                                            <input type="text" id="adminCashAcc" class="form-control" placeholder="100020003000" required>
+                                        </div>
+                                        <div class="form-group" style="flex: 1; min-width: 200px;">
+                                            <label>Amount (₹)</label>
+                                            <input type="number" id="adminCashAmount" class="form-control" placeholder="0.00" step="0.01" min="0.01" required>
+                                        </div>
+                                    </div>
+                                    <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                                        <div class="form-group" style="flex: 1; min-width: 200px;">
+                                            <label>Operation Type</label>
+                                            <select id="adminCashType" class="form-control">
+                                                <option value="deposit">Deposit Cash</option>
+                                                <option value="withdraw">Withdraw Cash</option>
+                                            </select>
+                                        </div>
+                                        <div class="form-group" style="flex: 2; min-width: 200px;">
+                                            <label>Memo / Description</label>
+                                            <input type="text" id="adminCashDesc" class="form-control" placeholder="e.g. Teller deposit" required>
+                                        </div>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary" style="align-self: flex-start;">Post Cash Operation</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Pending Loans Card -->
+                    <div class="card">
+                        <div class="card-title">Pending Loan Applications</div>
+                        <div class="tx-table-wrapper" style="margin-top: 1rem;">
+                            <table class="admin-loan-table">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Applicant</th>
+                                        <th>Account</th>
+                                        <th>Amount</th>
+                                        <th>Tenure</th>
+                                        <th>Monthly EMI</th>
+                                        <th>Purpose</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="adminLoansList">
+                                    <tr><td colspan="8" style="text-align:center; color:var(--text-muted);">No pending applications</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Admin ATM Cash Replenishment Desk -->
+                    <div class="card">
+                        <div class="card-title">ATM Terminals Monitoring & Cash Replenishing</div>
+                        <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 1.5rem; margin-top: 1rem; flex-wrap: wrap;">
+                            <div class="tx-table-wrapper" style="flex: 2; min-width: 250px;">
+                                <table class="tx-table">
+                                    <thead>
+                                        <tr>
+                                            <th>ATM ID</th>
+                                            <th>Code</th>
+                                            <th>Location</th>
+                                            <th>Cash Drawer Balance</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="adminAtmsList">
+                                        <!-- Populated dynamically -->
+                                    </tbody>
+                                </table>
+                            </div>
+                            <form onsubmit="submitAdminAtmReplenish(event)" style="display: flex; flex-direction: column; gap: 0.8rem; border-left: 1px solid var(--panel-border); padding-left: 1.5rem; flex: 1; min-width: 200px;">
+                                <h4 style="color: var(--primary); font-size: 0.85rem; text-transform: uppercase;">Load Terminal Cash</h4>
+                                <div class="form-group">
+                                    <label>Select ATM Machine</label>
+                                    <select id="replenishAtmSelect" class="form-control" required></select>
+                                </div>
+                                <div class="form-group">
+                                    <label>Add Cash Amount (₹)</label>
+                                    <input type="number" id="replenishAtmAmount" class="form-control" placeholder="50000" min="1" required>
+                                </div>
+                                <button type="submit" class="btn btn-primary" style="align-self: flex-start;">Deposit ATM Cash</button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Customer Profile Freeze Controls Card -->
+                    <div class="card">
+                        <div class="card-title">Customer Profiles & Status Control Registry</div>
+                        <div class="tx-table-wrapper" style="margin-top: 1rem;">
+                            <table class="tx-table">
+                                <thead>
+                                    <tr>
+                                        <th>User ID</th>
+                                        <th>Full Name</th>
+                                        <th>Email</th>
+                                        <th>Role</th>
+                                        <th>Access Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="adminCustomerControlsList">
+                                    <!-- Populated dynamically -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Pending Card Requests Card -->
+                    <div class="card">
+                        <div class="card-title">Pending ATM / Debit Card Requests</div>
+                        <div class="tx-table-wrapper" style="margin-top: 1rem;">
+                            <table class="tx-table">
+                                <thead>
+                                    <tr>
+                                        <th>Request ID</th>
+                                        <th>Applicant</th>
+                                        <th>Target Account</th>
+                                        <th>Customer Comments</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="adminCardRequestsList">
+                                    <tr><td colspan="5" style="text-align:center; color:var(--text-muted);">No pending card applications</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Frozen ATM Cards monitor Card -->
+                    <div class="card">
+                        <div class="card-title">Frozen Debit Cards & Stolen Alerts Monitor</div>
+                        <div class="tx-table-wrapper" style="margin-top: 1rem;">
+                            <table class="tx-table">
+                                <thead>
+                                    <tr>
+                                        <th>Card Number</th>
+                                        <th>Account Number</th>
+                                        <th>Cardholder</th>
+                                        <th>Freeze Reason Comment</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="adminFrozenCardsList">
+                                    <!-- Populated dynamically -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2.1 OVERVIEW TAB PANEL -->
+                <div class="panel-content active" id="panelOverview" style="display: flex; flex-direction: column; gap: 1.5rem;">
+                    <!-- Accounts Card -->
+                    <div class="card">
+                        <div class="card-title">
+                            <span>Your Bank Accounts</span>
+                            <button class="btn btn-secondary" style="padding: 0.4rem 0.8rem; font-size: 0.8rem;" onclick="showOpenAccountModal()">+ New Account</button>
+                        </div>
+                        
+                        <div id="openAccountFormContainer" style="display: none; padding: 1rem; border: 1px solid var(--panel-border); border-radius: var(--radius-md); background: rgba(0,0,0,0.2); margin-bottom: 1rem;">
+                            <div class="form-group">
+                                <label>Choose Account Type</label>
+                                <select id="newAccountType" class="form-control">
+                                    <option value="SAVINGS">SAVINGS ACCOUNT</option>
+                                    <option value="CURRENT">CURRENT ACCOUNT</option>
+                                </select>
+                            </div>
+                            <div style="display: flex; gap: 0.5rem; justify-content: flex-end;">
+                                <button class="btn btn-secondary" onclick="hideOpenAccountModal()">Cancel</button>
+                                <button class="btn btn-primary" onclick="submitOpenAccount()">Open Now</button>
+                            </div>
+                        </div>
+
+                        <div class="accounts-container" id="accountsList">
+                            <!-- Accounts list populated by JS -->
+                        </div>
+                    </div>
+
+                    <!-- Cash Flow Analytics Card -->
+                    <div class="card">
+                        <div class="card-title">Cash Flow Analytics (Monthly Trends)</div>
+                        <div style="display: flex; gap: 2rem; align-items: center; justify-content: space-around; margin-top: 1rem; flex-wrap: wrap;">
+                            <!-- Progress Bar block graphic -->
+                            <div style="flex: 1; min-width: 250px;">
+                                <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem; font-size: 0.85rem;">
+                                    <span>Total Income (Deposits & Inbound Transfers)</span>
+                                    <span id="chartIncomeVal" style="color: var(--success); font-weight: 700;">₹0.00</span>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem; font-size: 0.85rem;">
+                                    <span>Total Expense (Withdrawals, ATM, Outbound Transfers)</span>
+                                    <span id="chartExpenseVal" style="color: var(--danger); font-weight: 700;">₹0.00</span>
+                                </div>
+                                <div style="height: 12px; background: rgba(255,255,255,0.05); border-radius: 6px; overflow: hidden; display: flex; width: 100%;">
+                                    <div id="chartIncomeBar" style="width: 50%; background: var(--success); height: 100%; transition: width 0.3s ease;"></div>
+                                    <div id="chartExpenseBar" style="width: 50%; background: var(--danger); height: 100%; transition: width 0.3s ease;"></div>
+                                </div>
+                            </div>
+                            <!-- Cash balance Net metrics status -->
+                            <div style="display: flex; flex-direction: column; gap: 0.5rem; text-align: center; border-left: 1px solid var(--panel-border); padding-left: 2rem; min-width: 150px;">
+                                <span style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px;">Net Cash Flow</span>
+                                <span id="chartNetVal" style="font-size: 1.4rem; font-weight: 700; color: var(--primary);">+₹0.00</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Services Form Card -->
+                    <div class="card">
+                        <div class="tab-headers">
+                            <div class="tab-header active" id="tabTransfer" onclick="switchServiceTab('transfer')">Transfer Funds</div>
+                            <div class="tab-header" id="tabDeposit" onclick="switchServiceTab('deposit')">Deposit / Withdraw</div>
+                        </div>
+
+                        <!-- TRANSFER FORM -->
+                        <div class="tab-content active" id="serviceTransfer">
+                            <form onsubmit="submitTransfer(event)">
+                                <div class="form-group">
+                                    <label for="txSourceAcc">Source Account</label>
+                                    <select id="txSourceAcc" class="form-control" onchange="updatePayeeSelectorOptions()" required></select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="txTargetAccNum">Recipient Account Number (Type or Select saved payee)</label>
+                                    <div style="display: flex; gap: 0.5rem;">
+                                        <input type="text" id="txTargetAccNum" class="form-control" placeholder="Enter 12-digit number" required style="flex: 2;">
+                                        <select id="quickPayeeSelect" class="form-control" style="flex: 1;" onchange="fillPayeeAccount(this)">
+                                            <option value="">-- Saved Payees --</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group" style="flex: 1;">
+                                        <label for="txTransferAmount">Amount (₹)</label>
+                                        <input type="number" id="txTransferAmount" class="form-control" placeholder="0.00" step="0.01" min="0.01" required>
+                                    </div>
+                                    <div class="form-group" style="flex: 2;">
+                                        <label for="txTransferDesc">Description</label>
+                                        <input type="text" id="txTransferDesc" class="form-control" placeholder="e.g. Rent, Grocery">
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn btn-primary" style="width: 100%;">Transfer Money</button>
+                            </form>
+                        </div>
+
+                        <!-- DEPOSIT / WITHDRAWAL FORM -->
+                        <div class="tab-content" id="serviceDeposit">
+                            <form onsubmit="submitDepositWithdraw(event)">
+                                <div class="form-group">
+                                    <label for="dwAccount">Account</label>
+                                    <select id="dwAccount" class="form-control" required></select>
+                                </div>
+                                <div class="form-group">
+                                    <label>Transaction Type</label>
+                                    <div style="display: flex; gap: 1rem; margin-top: 0.2rem;">
+                                        <label style="display: flex; align-items: center; gap: 0.5rem; text-transform: none; font-size: 0.95rem;">
+                                            <input type="radio" name="dwType" value="deposit" checked style="accent-color: var(--primary);"> Deposit Cash
+                                        </label>
+                                        <label style="display: flex; align-items: center; gap: 0.5rem; text-transform: none; font-size: 0.95rem;">
+                                            <input type="radio" name="dwType" value="withdraw" style="accent-color: var(--primary);"> Withdraw Cash
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group" style="flex: 1;">
+                                        <label for="dwAmount">Amount (₹)</label>
+                                        <input type="number" id="dwAmount" class="form-control" placeholder="0.00" step="0.01" min="0.01" required>
+                                    </div>
+                                    <div class="form-group" style="flex: 2;">
+                                        <label for="dwDesc">Description</label>
+                                        <input type="text" id="dwDesc" class="form-control" placeholder="e.g. Cash handling">
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn btn-primary" style="width: 100%;">Execute Transaction</button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Transactions Log Card -->
+                    <div class="card" style="flex-grow: 1;">
+                        <div class="card-title" style="display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap;">
+                            <span>Recent Transactions</span>
+                            <input type="text" id="txSearchInput" class="form-control" placeholder="Search transactions..." style="max-width: 250px; font-size: 0.8rem; padding: 0.3rem 0.6rem;" onkeyup="filterTransactionsList()">
+                        </div>
+                        <div class="tx-table-wrapper">
+                            <table class="tx-table">
+                                <thead>
+                                    <tr>
+                                        <th>Type</th>
+                                        <th>Amount</th>
+                                        <th>Description</th>
+                                        <th>Date</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="transactionsList">
+                                    <!-- Populated dynamically -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2.2 DEBIT CARDS TAB PANEL -->
+                <div class="panel-content" id="panelCards" style="display: none; flex-direction: column; gap: 1.5rem;">
+                    <div class="card">
+                        <div class="card-title">
+                            <span>Your ATM / Debit Cards</span>
+                            <button class="btn btn-secondary" style="padding: 0.4rem 0.8rem; font-size: 0.8rem;" onclick="showRequestCardModal()">+ Request New Card</button>
+                        </div>
+                        
+                        <!-- Request Card Container -->
+                        <div id="requestCardContainer" style="display: none; padding: 1rem; border: 1px solid var(--panel-border); border-radius: var(--radius-md); background: rgba(0,0,0,0.2); margin-bottom: 1.5rem;">
+                            <div class="form-group">
+                                <label>Link to Account</label>
+                                <select id="requestCardAccount" class="form-control"></select>
+                            </div>
+                            <div class="form-group" style="margin-top: 0.5rem;">
+                                <label>Explain request concern / Comments</label>
+                                <textarea id="requestCardComments" class="form-control" placeholder="e.g. Lost old card, first time card request" rows="2" style="resize: none;"></textarea>
+                            </div>
+                            <div style="display: flex; gap: 0.5rem; justify-content: flex-end; margin-top: 0.5rem;">
+                                <button class="btn btn-secondary" onclick="hideRequestCardModal()">Cancel</button>
+                                <button class="btn btn-primary" onclick="submitRequestCard()">Request Card</button>
+                            </div>
+                        </div>
+
+                        <!-- Card Freeze modal container -->
+                        <div id="freezeCardContainer" style="display: none; padding: 1rem; border: 1px solid var(--panel-border); border-radius: var(--radius-md); background: rgba(239, 68, 68, 0.05); border-color: var(--danger); margin-bottom: 1.5rem;">
+                            <h4 style="font-size: 0.9rem; margin-bottom: 0.8rem; color: var(--danger);">Freeze ATM / Debit Card</h4>
+                            <div class="form-group">
+                                <label>Please explain your concern/problem for freezing this card</label>
+                                <input type="text" id="freezeCardReason" class="form-control" placeholder="e.g. Card misplaced in supermarket, noticed unrecognized transactions">
+                            </div>
+                            <div style="display: flex; gap: 0.5rem; justify-content: flex-end; margin-top: 0.8rem;">
+                                <input type="hidden" id="freezeCardId">
+                                <button class="btn btn-secondary" onclick="hideFreezeCardModal()">Cancel</button>
+                                <button class="btn btn-danger" onclick="submitToggleFreeze()">Confirm Freeze</button>
+                            </div>
+                        </div>
+
+                        <!-- Card reset PIN modal container -->
+                        <div id="resetPinContainer" style="display: none; padding: 1rem; border: 1px solid var(--panel-border); border-radius: var(--radius-md); background: rgba(0,0,0,0.25); margin-bottom: 1.5rem;">
+                            <h4 style="font-size: 0.9rem; margin-bottom: 0.8rem; color: var(--primary);">Reset Debit Card PIN</h4>
+                            <div class="form-row">
+                                <div class="form-group" style="flex: 1;">
+                                    <label>New 4-Digit PIN</label>
+                                    <input type="password" id="resetCardPinVal" class="form-control" placeholder="••••" maxlength="4" style="text-align: center; letter-spacing: 5px;">
+                                </div>
+                                <div class="form-group" style="flex: 1; display: flex; align-items: flex-end; gap: 0.5rem;">
+                                    <input type="hidden" id="resetCardId">
+                                    <button class="btn btn-secondary" onclick="hideResetPinModal()">Cancel</button>
+                                    <button class="btn btn-primary" onclick="submitResetPin()">Change PIN</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="cards-grid" id="cardsContainer">
+                            <!-- Cards populated dynamically by JS -->
+                        </div>
+
+                        <!-- Requests History -->
+                        <div class="card-title" style="margin-top: 2rem;">Debit Card Applications Status Queue</div>
+                        <div class="tx-table-wrapper" style="margin-top: 1rem;">
+                            <table class="tx-table">
+                                <thead>
+                                    <tr>
+                                        <th>Request ID</th>
+                                        <th>Target Account</th>
+                                        <th>Your Application Comments</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="cardRequestsHistoryList">
+                                    <!-- Populated dynamically -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2.3 PAYEE REGISTRY TAB PANEL -->
+                <div class="panel-content" id="panelPayees" style="display: none; flex-direction: column; gap: 1.5rem;">
+                    <div class="card">
+                        <div class="card-title">Manage Saved Payees / Beneficiaries</div>
+                        <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 1.5rem; margin-top: 1rem;">
+                            <!-- Left: Add Payee Form -->
+                            <form onsubmit="submitAddPayee(event)" style="display: flex; flex-direction: column; gap: 1rem;">
+                                <div class="form-group">
+                                    <label>Payee Name / Alias</label>
+                                    <input type="text" id="payeeNameInput" class="form-control" placeholder="e.g. John Doe" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Account Number (12 Digits)</label>
+                                    <input type="text" id="payeeAccInput" class="form-control" placeholder="100040005000" required>
+                                </div>
+                                <button type="submit" class="btn btn-primary">Save Beneficiary</button>
+                            </form>
+                            <!-- Right: Payee Registry List -->
+                            <div class="tx-table-wrapper">
+                                <table class="tx-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Payee Name</th>
+                                            <th>Account Number</th>
+                                            <th>Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="payeeRegistryList">
+                                        <!-- Populated dynamically -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2.4 FIXED DEPOSITS TAB PANEL -->
+                <div class="panel-content" id="panelFD" style="display: none; flex-direction: column; gap: 1.5rem;">
+                    <div class="card">
+                        <div class="card-title">Fixed Deposits Investment center</div>
+                        <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 2rem; margin-top: 1rem;">
+                            <!-- Left: Open FD Form -->
+                            <form onsubmit="submitCreateFD(event)" style="display: flex; flex-direction: column; gap: 1rem;">
+                                <div class="form-group">
+                                    <label>Source Bank Account</label>
+                                    <select id="fdSourceAcc" class="form-control" required></select>
+                                </div>
+                                <div class="form-group">
+                                    <label>Deposit Investment Amount (₹)</label>
+                                    <input type="number" id="fdAmountVal" class="form-control" placeholder="Minimum ₹1000.00" min="1000" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Tenure Period</label>
+                                    <select id="fdTenureVal" class="form-control" onchange="updateFdSimulation()">
+                                        <option value="6">6 Months (5.5% Interest Rate)</option>
+                                        <option value="12">12 Months (6.5% Interest Rate)</option>
+                                        <option value="24">24 Months (7.1% Interest Rate)</option>
+                                        <option value="36">36 Months (7.5% Interest Rate)</option>
+                                    </select>
+                                </div>
+                                <div id="fdSimulationResult" style="padding: 1rem; border: 1px solid var(--panel-border); border-radius: var(--radius-md); background: rgba(16, 185, 129, 0.05); font-size: 0.85rem; line-height: 1.4;">
+                                    <!-- Dynamic simulation details -->
+                                </div>
+                                <button type="submit" class="btn btn-primary">Open Fixed Deposit</button>
+                            </form>
+                            <!-- Right: FDs List -->
+                            <div class="tx-table-wrapper">
+                                <table class="tx-table">
+                                    <thead>
+                                        <tr>
+                                            <th>FD ID</th>
+                                            <th>Principal Locked</th>
+                                            <th>Interest Rate</th>
+                                            <th>Maturity Amount</th>
+                                            <th>Maturity Date</th>
+                                            <th>Status</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="fdInvestmentsList">
+                                        <!-- Populated dynamically -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2.5 LOANS & EMI CALCULATOR TAB PANEL -->
+                <div class="panel-content" id="panelLoans" style="display: none; flex-direction: column; gap: 1.5rem;">
+                    <!-- Loan Form & EMI Card -->
+                    <div class="card">
+                        <div class="card-title">Personal / Business Loan Center</div>
+                        <div class="emi-calc-grid">
+                            <!-- Left: Apply Form with sliders -->
+                            <form onsubmit="submitApplyLoan(event)" style="display: flex; flex-direction: column; gap: 1rem;">
+                                <div class="form-group">
+                                    <label>Crediting Bank Account</label>
+                                    <select id="loanCreditAcc" class="form-control" required></select>
+                                </div>
+                                <div class="form-group">
+                                    <label>Loan Amount (₹)</label>
+                                    <input type="range" id="loanAmountSlider" class="range-slider" min="10000" max="1000000" step="10000" value="100000" oninput="calculateEMI()">
+                                    <div class="slider-val-info">
+                                        <span>₹10,000</span>
+                                        <span style="font-weight:700; color:var(--primary);" id="loanAmountText">₹1,00,000</span>
+                                        <span>₹10,00,000</span>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label>Repayment Tenure (Months)</label>
+                                    <input type="range" id="loanTenureSlider" class="range-slider" min="6" max="60" step="6" value="12" oninput="calculateEMI()">
+                                    <div class="slider-val-info">
+                                        <span>6 Months</span>
+                                        <span style="font-weight:700; color:var(--primary);" id="loanTenureText">12 Months</span>
+                                        <span>60 Months</span>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label>Purpose of Loan</label>
+                                    <input type="text" id="loanPurpose" class="form-control" placeholder="e.g. Car repair, home renovation" required>
+                                </div>
+                                <button type="submit" class="btn btn-primary" style="margin-top: 0.5rem;">Submit Loan Application</button>
+                            </form>
+                            <!-- Right: Live EMI Estimates -->
+                            <div class="calc-stats-card">
+                                <span style="font-size: 0.85rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.5px;">Estimated Monthly Payment</span>
+                                <div class="calc-emi-display" id="emiValDisplay">₹8,884.88</div>
+                                <div style="width: 100%; border-top: 1px solid var(--panel-border); padding-top: 1rem; font-size: 0.8rem; display: flex; flex-direction: column; gap: 0.5rem; color: var(--text-secondary);">
+                                    <div style="display:flex; justify-content:space-between;">
+                                        <span>Annual Interest Rate:</span>
+                                        <span style="color:#fff; font-weight:600;">12.00% Fixed</span>
+                                    </div>
+                                    <div style="display:flex; justify-content:space-between;">
+                                        <span>Total Repayment Amount:</span>
+                                        <span style="color:#fff; font-weight:600;" id="loanRepayDisplay">₹1,06,618.55</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Loans History -->
+                    <div class="card">
+                        <div class="card-title">Your Loan Applications</div>
+                        <div class="tx-table-wrapper" style="margin-top: 1rem;">
+                            <table class="tx-table">
+                                <thead>
+                                    <tr>
+                                        <th>Loan ID</th>
+                                        <th>Principal</th>
+                                        <th>Interest Rate</th>
+                                        <th>Tenure</th>
+                                        <th>Monthly EMI</th>
+                                        <th>Purpose</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="loansHistoryList">
+                                    <!-- Populated dynamically -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2.6 STATEMENTS TAB PANEL -->
+                <div class="panel-content" id="panelStatements" style="display: none; flex-direction: column; gap: 1.5rem;">
+                    <div class="card">
+                        <div class="card-title">Retrieve & Export Account Statements</div>
+                        <form onsubmit="fetchStatement(event)" style="display: flex; gap: 1rem; align-items: flex-end; flex-wrap: wrap; margin-top: 1rem; padding-bottom: 1rem; border-bottom: 1px solid var(--panel-border);">
+                            <div class="form-group" style="flex: 1; min-width: 180px;">
+                                <label>Account</label>
+                               <select id="stmtAccount" class="form-control" required></select>
+                            </div>
+                            <div class="form-group" style="flex: 1; min-width: 150px;">
+                                <label>Start Date</label>
+                                <input type="date" id="stmtStartDate" class="form-control">
+                            </div>
+                            <div class="form-group" style="flex: 1; min-width: 150px;">
+                                <label>End Date</label>
+                                <input type="date" id="stmtEndDate" class="form-control">
+                            </div>
+                            <div class="form-group" style="flex: 1; min-width: 150px;">
+                                <label>Transaction Type</label>
+                                <select id="stmtType" class="form-control">
+                                    <option value="ALL">ALL TYPES</option>
+                                    <option value="DEPOSIT">DEPOSITS ONLY</option>
+                                    <option value="WITHDRAWAL">WITHDRAWALS ONLY</option>
+                                    <option value="TRANSFER">TRANSFERS ONLY</option>
+                                </select>
+                            </div>
+                            <button type="submit" class="btn btn-primary" style="height: 2.5rem;">Filter Logs</button>
+                            <button type="button" class="btn btn-secondary" style="height: 2.5rem;" onclick="printStatement()">Print Report</button>
+                        </form>
+                        
+                        <div class="tx-table-wrapper" style="margin-top: 1rem;">
+                            <div id="printArea">
+                                <div id="printHeader" style="display: none; margin-bottom: 1.5rem; text-align: center; border-bottom: 2px solid #000; padding-bottom: 1rem;">
+                                    <h2 style="color: #000; margin: 0 0 0.5rem 0;">CORTEX BANK</h2>
+                                    <h4 style="color: #444; margin: 0;">OFFICIAL TRANSACTION RECORD STATEMENT</h4>
+                                    <p style="font-size: 0.8rem; color: #666; margin: 0.5rem 0 0 0;" id="printMeta"></p>
+                                </div>
+                                <table class="tx-table" id="statementTable">
+                                    <thead>
+                                        <tr>
+                                            <th>Type</th>
+                                            <th>Amount</th>
+                                            <th>Description</th>
+                                            <th>Date</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="statementList">
+                                        <tr><td colspan="4" style="text-align:center; color:var(--text-muted);">Select filters and click 'Filter Logs' to view</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2.7 PROFILE SETTINGS TAB PANEL -->
+                <div class="panel-content" id="panelSettings" style="display: none; flex-direction: column; gap: 1.5rem;">
+                    <div class="card">
+                        <div class="card-title">Security & Profile Settings</div>
+                        <form onsubmit="submitChangePassword(event)" style="display: flex; flex-direction: column; gap: 1rem; max-width: 400px; margin-top: 1rem;">
+                            <h4 style="color: var(--primary); font-size: 0.9rem; text-transform: uppercase;">Update Passcode</h4>
+                            <div class="form-group">
+                                <label>Current Password</label>
+                                <input type="password" id="settingsCurrentPass" class="form-control" placeholder="••••••••" required>
+                            </div>
+                            <div class="form-group">
+                                <label>New Password</label>
+                                <input type="password" id="settingsNewPass" class="form-control" placeholder="••••••••" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Confirm New Password</label>
+                                <input type="password" id="settingsConfirmNewPass" class="form-control" placeholder="••••••••" required>
+                            </div>
+                            <button type="submit" class="btn btn-primary" style="align-self: flex-start; margin-top: 0.5rem;">Change Password</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT COLUMN: PHYSICAL ATM TERMINAL SIMULATOR -->
+            <div>
+                <div class="atm-grid">
+                    <div class="atm-header-banner">
+                        <span style="font-weight: 700; color: #94a3b8; letter-spacing: 0.5px;">CORTEX ATM SIMULATOR</span>
+                        <span class="atm-badge">OFFLINE</span>
+                    </div>
+
+                    <!-- ATM Screen -->
+                    <div class="atm-screen" id="atmScreen">
+                        <div class="atm-screen-title">WELCOME TO CORTEX BANK ATM</div>
+                        <div class="atm-screen-text" style="text-align: center;">PLEASE CHOOSE AN ATM MACHINE TO BEGIN</div>
+                        <div class="form-group" style="max-width: 250px; margin: 1rem auto 0 auto; text-align: left;">
+                            <label style="color: #34d399;">Select Terminal</label>
+                            <select id="atmMachineSelect" class="form-control" style="background: #000; border-color: #10b981; color: #10b981;" onchange="initializeAtmTerminal()">
+                                <option value="">-- Choose ATM --</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- HIdden Form to Hold inputs (card insertions) -->
+                    <div id="atmLoginFormContainer" style="display: none; padding: 1rem; border: 1px dashed #334155; border-radius: var(--radius-md); background: rgba(0,0,0,0.3);">
+                        <div class="form-group">
+                            <label>Card Number (16 Digits)</label>
+                            <input type="text" id="atmCardNumInput" class="form-control" placeholder="1111222233334444" value="1111222233334444" maxlength="16">
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group" style="flex: 1;">
+                                <label>Expiry Date</label>
+                                <input type="text" id="atmCardExpiry" class="form-control" placeholder="MM/YY" value="12/28" disabled>
+                            </div>
+                            <div class="form-group" style="flex: 1;">
+                                <label>CVV</label>
+                                <input type="text" id="atmCardCVV" class="form-control" placeholder="123" value="123" maxlength="3" disabled>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label style="color: #34d399; font-weight: bold;">Enter 4-Digit PIN (Keypad or Input)</label>
+                            <input type="password" id="atmPinInput" class="form-control" placeholder="••••" style="font-size: 1.5rem; text-align: center; letter-spacing: 5px; color: #10b981; background: #000; border-color: #10b981;" readonly>
+                        </div>
+                    </div>
+
+                    <!-- Keypad Panel -->
+                    <div class="atm-keypad-panel">
+                        <div class="keypad">
+                            <div class="key" onclick="pressAtmKey('1')">1</div>
+                            <div class="key" onclick="pressAtmKey('2')">2</div>
+                            <div class="key" onclick="pressAtmKey('3')">3</div>
+                            <div class="key" onclick="pressAtmKey('4')">4</div>
+                            <div class="key" onclick="pressAtmKey('5')">5</div>
+                            <div class="key" onclick="pressAtmKey('6')">6</div>
+                            <div class="key" onclick="pressAtmKey('7')">7</div>
+                            <div class="key" onclick="pressAtmKey('8')">8</div>
+                            <div class="key" onclick="pressAtmKey('9')">9</div>
+                            <div class="key key-action key-cancel" onclick="pressAtmKey('CANCEL')">Cancel</div>
+                            <div class="key" onclick="pressAtmKey('0')">0</div>
+                            <div class="key key-action key-clear" onclick="pressAtmKey('CLEAR')">Clear</div>
+                            <div class="key key-action key-enter" onclick="pressAtmKey('ENTER')" style="grid-column: span 3; margin-top: 0.2rem;">ENTER</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    </main>
+
+    <footer>
+        <p>&copy; 2026 Cortex Ledger Bank. All financial records secured via Hibernate & InnoDB ACID Compliance.</p>
+    </footer>
+
+    <!-- Script file -->
+    <script src="js/app.js"></script>
+</body>
+</html>
